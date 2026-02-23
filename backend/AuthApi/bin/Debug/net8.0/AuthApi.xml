@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>AuthApi</name>
+    </assembly>
+    <members>
+        <member name="T:AuthApi.Configuration.JwtSettings">
+            <summary>
+            Strongly-typed binding for the "JwtSettings" section in appsettings.json.
+            </summary>
+        </member>
+        <member name="P:AuthApi.Configuration.JwtSettings.Secret">
+            <summary>Secret signing key — keep this in a secure vault in production.</summary>
+        </member>
+        <member name="P:AuthApi.Configuration.JwtSettings.Issuer">
+            <summary>Token issuer (identifies who created the token).</summary>
+        </member>
+        <member name="P:AuthApi.Configuration.JwtSettings.Audience">
+            <summary>Intended audience for the token.</summary>
+        </member>
+        <member name="P:AuthApi.Configuration.JwtSettings.ExpirationInMinutes">
+            <summary>How long (in minutes) a token remains valid.</summary>
+        </member>
+        <member name="T:AuthApi.Controllers.AuthController">
+            <summary>
+            Handles user authentication: registration and login.
+            Base route: /api/auth
+            </summary>
+        </member>
+        <member name="M:AuthApi.Controllers.AuthController.Register(AuthApi.DTOs.RegisterRequestDto)">
+            <summary>
+            Registers a new user account.
+            </summary>
+            <param name="dto">User registration data.</param>
+            <returns>JWT token and user info on success.</returns>
+            <response code="201">Account created successfully.</response>
+            <response code="400">Validation errors in the request body.</response>
+            <response code="409">Email address is already registered.</response>
+        </member>
+        <member name="M:AuthApi.Controllers.AuthController.Login(AuthApi.DTOs.LoginRequestDto)">
+            <summary>
+            Authenticates a user and returns a JWT token.
+            </summary>
+            <param name="dto">Login credentials.</param>
+            <returns>JWT token and user info on success.</returns>
+            <response code="200">Login successful.</response>
+            <response code="400">Validation errors in the request body.</response>
+            <response code="401">Invalid email or password.</response>
+        </member>
+        <member name="M:AuthApi.Controllers.AuthController.Me">
+            <summary>
+            Returns the profile of the currently authenticated user.
+            Requires a valid Bearer token.
+            </summary>
+            <response code="200">User profile.</response>
+            <response code="401">Token is missing or invalid.</response>
+        </member>
+        <member name="T:AuthApi.Data.AppDbContext">
+            <summary>
+            Entity Framework Core database context.
+            Manages the connection to MySQL and maps domain models to tables.
+            </summary>
+        </member>
+        <member name="P:AuthApi.Data.AppDbContext.Users">
+            <summary>Represents the "users" table.</summary>
+        </member>
+        <member name="T:AuthApi.DTOs.RegisterRequestDto">
+            <summary>
+            Data required to register a new user account.
+            </summary>
+        </member>
+        <member name="P:AuthApi.DTOs.RegisterRequestDto.FullName">
+            <summary>Full name of the user (2–100 characters).</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.RegisterRequestDto.Email">
+            <summary>Valid email address used for authentication.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.RegisterRequestDto.Password">
+            <summary>
+            Plain-text password (8–50 characters).
+            Will be hashed with BCrypt before persistence.
+            </summary>
+        </member>
+        <member name="P:AuthApi.DTOs.RegisterRequestDto.ConfirmPassword">
+            <summary>Must match the Password field exactly.</summary>
+        </member>
+        <member name="T:AuthApi.DTOs.LoginRequestDto">
+            <summary>
+            Credentials required to authenticate an existing user.
+            </summary>
+        </member>
+        <member name="P:AuthApi.DTOs.LoginRequestDto.Email">
+            <summary>Registered email address.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.LoginRequestDto.Password">
+            <summary>Plain-text password to validate against the stored hash.</summary>
+        </member>
+        <member name="T:AuthApi.DTOs.ApiResponseDto`1">
+            <summary>
+            Standard API response wrapper for consistent response shape.
+            </summary>
+        </member>
+        <member name="P:AuthApi.DTOs.ApiResponseDto`1.Success">
+            <summary>Whether the request was successful.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.ApiResponseDto`1.Message">
+            <summary>Human-readable message describing the result.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.ApiResponseDto`1.Data">
+            <summary>Payload returned on success; null on failure.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.ApiResponseDto`1.Errors">
+            <summary>List of validation or business-rule errors.</summary>
+        </member>
+        <member name="T:AuthApi.DTOs.AuthResponseDto">
+            <summary>
+            Payload returned after a successful login or registration.
+            </summary>
+        </member>
+        <member name="P:AuthApi.DTOs.AuthResponseDto.Token">
+            <summary>Signed JWT access token.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.AuthResponseDto.ExpiresAt">
+            <summary>UTC expiration time of the token.</summary>
+        </member>
+        <member name="P:AuthApi.DTOs.AuthResponseDto.User">
+            <summary>Basic user information for the client.</summary>
+        </member>
+        <member name="T:AuthApi.DTOs.UserInfoDto">
+            <summary>
+            Non-sensitive user information included in the auth response.
+            </summary>
+        </member>
+        <member name="T:AuthApi.Interfaces.IAuthService">
+            <summary>
+            Contract for authentication operations.
+            Abstracted to allow easy mocking in unit tests and future implementation swaps.
+            </summary>
+        </member>
+        <member name="M:AuthApi.Interfaces.IAuthService.RegisterAsync(AuthApi.DTOs.RegisterRequestDto)">
+            <summary>
+            Registers a new user account.
+            </summary>
+            <param name="dto">Registration data provided by the client.</param>
+            <returns>Auth response containing the JWT token and user info.</returns>
+        </member>
+        <member name="M:AuthApi.Interfaces.IAuthService.LoginAsync(AuthApi.DTOs.LoginRequestDto)">
+            <summary>
+            Authenticates an existing user with email and password.
+            </summary>
+            <param name="dto">Login credentials provided by the client.</param>
+            <returns>Auth response containing the JWT token and user info.</returns>
+        </member>
+        <member name="T:AuthApi.Interfaces.IJwtService">
+            <summary>
+            Contract for JWT token generation.
+            </summary>
+        </member>
+        <member name="M:AuthApi.Interfaces.IJwtService.GenerateToken(AuthApi.Models.User)">
+            <summary>
+            Generates a signed JWT for the given user.
+            </summary>
+            <param name="user">The authenticated user.</param>
+            <returns>A tuple with the signed token string and its UTC expiration time.</returns>
+        </member>
+        <member name="T:AuthApi.Middleware.ExceptionHandlingMiddleware">
+            <summary>
+            Global exception handler middleware.
+            Catches all unhandled exceptions and returns a consistent JSON error response,
+            preventing stack traces from leaking to the client.
+            </summary>
+        </member>
+        <member name="T:AuthApi.Migrations.InitialCreate">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthApi.Migrations.InitialCreate.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthApi.Migrations.InitialCreate.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:AuthApi.Models.User">
+            <summary>
+            Represents a user in the system.
+            Maps to the "users" table in the database.
+            </summary>
+        </member>
+        <member name="P:AuthApi.Models.User.Id">
+            <summary>Unique identifier for the user.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.FullName">
+            <summary>Full name of the user.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.Email">
+            <summary>Unique email address used for login.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.PasswordHash">
+            <summary>BCrypt hashed password. Never store plain-text passwords.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.Role">
+            <summary>Role assigned to the user (e.g., "Admin", "User").</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.IsActive">
+            <summary>Indicates whether the account is active.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.CreatedAt">
+            <summary>UTC timestamp when the user was created.</summary>
+        </member>
+        <member name="P:AuthApi.Models.User.UpdatedAt">
+            <summary>UTC timestamp of the last update to the user record.</summary>
+        </member>
+        <member name="T:AuthApi.Services.AuthService">
+            <summary>
+            Handles user registration and login logic.
+            Passwords are hashed with BCrypt before storage.
+            </summary>
+        </member>
+        <member name="M:AuthApi.Services.AuthService.RegisterAsync(AuthApi.DTOs.RegisterRequestDto)">
+            <inheritdoc />
+        </member>
+        <member name="M:AuthApi.Services.AuthService.LoginAsync(AuthApi.DTOs.LoginRequestDto)">
+            <inheritdoc />
+        </member>
+        <member name="T:AuthApi.Services.JwtService">
+            <summary>
+            Generates signed JWT tokens using HMAC-SHA256.
+            </summary>
+        </member>
+    </members>
+</doc>
